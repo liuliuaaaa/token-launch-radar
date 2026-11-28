@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Field — peer-multiple-1</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<header class="top">
+  <div class="top-in">
+    <p class="mark">Launch Field</p>
+    <p class="asof" id="asof">Reading the sealed snapshot…</p>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <div>
+      <h1>Pre-token protocols, priced like their live peers.</h1>
+      <p>
+        Implied value is this entry's estimate of what a token would be worth if
+        today's TVL, seven-day change, listing age, and chain count were priced
+        like live-token protocols in the same snapshot. It is not a forecast that
+        a token will launch, and it is not a make.fun claim. A protocol records
+        no token when the snapshot has no CoinGecko id and no symbol. The
+        watchlist is the floor: every official slug is here, plus earlier books
+        below $50M that also record no token and are not a wrapped, staked,
+        bridged, CEX, or versioned product.
+      </p>
+    </div>
+    <ul class="facts" id="facts"></ul>
+  </section>
+
+  <section class="model" id="model">
+    <h2>Value model <code>peer-multiple-1</code></h2>
+    <p class="formula">implied = max(1, round(TVL × M × G × A × B))</p>
+    <ul>
+      <li><b>M</b> — median market-cap-to-TVL of live-token comps with positive market cap and TVL. Each ratio is clipped to 0.03–3. Bridge, canonical bridge, cross-chain bridge, liquid staking, liquid restaking, restaked BTC, and CEX rows are left out of the multiple. Use the category median when it has at least four comps; otherwise the peer-family median (credit, capital, trading, yield, rwa, infra, stake); otherwise the global median. If this TVL is over five times those comps' median TVL, blend M halfway with the global median.</li>
+      <li><b>G</b> — 1 + clamp(seven-day TVL change, −50%, +80%) × 0.40. A missing change counts as zero.</li>
+      <li><b>A</b> — 0.80 plus up to 0.30 by days since listing, capped at 1,095 days. A missing listing date uses 400 days.</li>
+      <li><b>B</b> — 1 + 0.015 for each chain past the first, counting at most eight extra chains.</li>
+    </ul>
+    <p class="fine">The same function scores every row. No protocol name is special-cased. If two formulas round to the same dollar, the later slug is lowered by $1 until every implied value is its own positive integer. Live-token protocols stay in the comps table and are not ranked.</p>
+  </section>
+
+  <section class="tools" aria-label="Filters">
+    <label>Search
+      <input id="q" type="search" placeholder="Name, slug, category, or chain" autocomplete="off">
+    </label>
+    <label>Category
+      <select id="category"></select>
+    </label>
+    <label>Chain
+      <select id="chain"></select>
+    </label>
+    <div class="sets" role="group" aria-label="Cohort">
+      <button type="button" data-set="all" aria-pressed="true">All</button>
+      <button type="button" data-set="watchlist" aria-pressed="false">Watchlist</button>
+      <button type="button" data-set="early" aria-pressed="false">Early</button>
+    </div>
+    <p class="count" id="count"></p>
+  </section>
+
+  <div class="stage" id="stage">
+    <section id="board" aria-label="Ranked board"></section>
+    <aside id="detail" hidden></aside>
+  </div>
+
+  <section class="comps" id="comps" aria-label="Live-token comps"></section>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
